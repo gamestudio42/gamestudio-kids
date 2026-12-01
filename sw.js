@@ -1,10 +1,11 @@
 // Service worker: guarda o app no aparelho para ele abrir e funcionar sem internet.
 // Com internet, busca sempre a versão nova primeiro; sem internet, usa a cópia guardada.
 // Fonts are same-origin files in this cache. Nothing is fetched from another site.
-const VERSION = 'gsk-v7';
+const VERSION = 'gsk-v8';
 const FILES = [
   './',
   'index.html',
+  'privacy.html',
   'css/style.css',
   'fonts/nunito-latin.woff2',
   'fonts/nunito-latin-ext.woff2',

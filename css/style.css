@@ -658,3 +658,90 @@ body.play-focus #game-canvas {
   body.play-focus .hud { font-size: 18px; min-height: 24px; }
   body.play-focus .play-wrap { gap: 6px; }
 }
+
+/* Parent link on the home screen. It stays visible in icon-only mode. */
+.parent-foot {
+  flex-basis: 100%;
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.parent-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Privacy policy. The studio locks body scroll; this page scrolls instead. */
+body.privacy {
+  height: auto;
+  min-height: 100%;
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+}
+body.privacy input[name="lang"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.privacy-doc {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+.privacy-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.privacy-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+  font-weight: 800;
+  text-decoration: none;
+}
+.lang-toggle { display: flex; gap: 8px; }
+.lang-toggle label {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  font-weight: 800;
+  box-shadow: var(--shadow);
+  cursor: pointer;
+}
+#lang-pt:checked ~ .privacy-doc .opt-pt,
+#lang-en:checked ~ .privacy-doc .opt-en {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+body.privacy .lang-en { display: none; }
+#lang-en:checked ~ .privacy-doc .lang-pt { display: none; }
+#lang-en:checked ~ .privacy-doc .lang-en { display: block; }
+.privacy-doc h1 { font-size: clamp(28px, 6vw, 40px); font-weight: 800; margin: 8px 0; }
+.privacy-doc h2 { font-size: 22px; font-weight: 800; margin: 28px 0 8px; }
+.privacy-doc p, .privacy-doc li { font-size: 17px; line-height: 1.45; overflow-wrap: anywhere; }
+.privacy-doc ul { margin: 8px 0; padding-left: 1.2em; }
+.privacy-doc a { color: var(--accent); font-weight: 800; }
+.privacy-updated { color: var(--muted); font-weight: 800; }
