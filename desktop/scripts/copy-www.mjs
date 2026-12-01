@@ -14,7 +14,7 @@ mkdirSync(www, { recursive: true });
 for (const file of ['index.html', 'manifest.webmanifest', 'sw.js']) {
   cpSync(path.join(root, file), path.join(www, file));
 }
-for (const dir of ['css', 'js', 'icons']) {
+for (const dir of ['css', 'js', 'icons', 'fonts']) {
   cpSync(path.join(root, dir), path.join(www, dir), { recursive: true });
 }
 

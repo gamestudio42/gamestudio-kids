@@ -27,7 +27,7 @@ python3 -m http.server 8000
 
 - **Acabamento ("juice"):** partículas ao pegar moedas, pular, cair e derrotar inimigos; "+1" e "POW!" flutuando; tela treme ao levar dano; herói estica ao pular e amassa ao cair; colinas e nuvens em camadas; moedas girando, bandeira e flores balançando; confete e até 3 estrelas na vitória; música de fundo com botão 🎵 para desligar; botões e telas com animação. Quem ativa "reduzir movimento" no sistema vê tudo sem animação.
 
-Tudo é salvo automaticamente no próprio navegador (`localStorage`). Depois de carregada, a página funciona sem internet; só a fonte Nunito vem da internet, e sem ela o app usa a fonte do sistema.
+Tudo é salvo automaticamente no próprio navegador (`localStorage`). A fonte Nunito vem junto com o aplicativo (pesos 600 e 800, latin e latin-ext). Depois de carregada, a página funciona sem internet.
 
 ## Ajudas para os pequenos
 
