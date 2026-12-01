@@ -19,7 +19,11 @@ const list = sw.match(/const FILES = \[([\s\S]*?)\]/);
 if (!list) fail('sw.js has no FILES list');
 else for (const [, f] of list[1].matchAll(/'([^']+)'/g)) if (f !== './' && !existsSync(f)) fail(`sw.js caches ${f}, which does not exist`);
 const html = readFileSync('index.html', 'utf8');
-for (const [, f] of html.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+)"/g)) if (!existsSync(f)) fail(`index.html links ${f}, which does not exist`);
+for (const page of ['index.html', 'privacy.html']) {
+  const pageHtml = readFileSync(page, 'utf8');
+  for (const [, f] of pageHtml.matchAll(/(?:src|href)="((?:js|css|icons)\/[^"]+)"/g)) if (!existsSync(f)) fail(`${page} links ${f}, which does not exist`);
+}
+if (!html.includes('href="privacy.html"')) fail('index.html does not link to privacy.html');
 if (/https?:\/\//.test(html) || /["']\/\/[^"']+["']/.test(html)) fail('index.html references an external URL');
 const root = resolve('.');
 for (const [, raw] of readFileSync('css/style.css', 'utf8').matchAll(/url\(\s*['"]?([^'")\s]+)['"]?\s*\)/g)) {
