@@ -93,8 +93,21 @@ try {
   await page.waitForTimeout(800);
   await page.keyboard.up('ArrowRight');
 
+  await page.goto(origin + '/privacy.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.privacy-doc > .lang-pt');
+  const pt = await page.locator('.privacy-doc > .lang-pt').innerText();
+  const enHidden = await page.locator('.privacy-doc > .lang-en').isHidden();
+  if (!pt.includes('localStorage') || !pt.includes('talkgamestudio42@gmail.com') || !pt.includes('Game Studio 42') || !pt.includes('IndexedDB')) errors.push('privacy page is missing Portuguese facts');
+  if (!enHidden) errors.push('English privacy text is visible before the toggle');
+  await page.click('label[for="lang-en"]');
+  await page.waitForSelector('.privacy-doc > .lang-en', { state: 'visible' });
+  const en = await page.locator('.privacy-doc > .lang-en').innerText();
+  const ptHidden = await page.locator('.privacy-doc > .lang-pt').isHidden();
+  if (!en.includes('localStorage') || !en.includes('COPPA') || !en.includes('IndexedDB')) errors.push('privacy page is missing English facts');
+  if (!ptHidden) errors.push('Portuguese privacy text stays visible in English');
+
   await page.context().setOffline(true);
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.goto(origin + '/', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#home:not([hidden])');
   const offlineFont = await fontReady();
   if (!offlineFont.family.includes('Nunito')) errors.push('offline body is not using Nunito: ' + offlineFont.family);
