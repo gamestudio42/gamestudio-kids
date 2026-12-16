@@ -7,6 +7,16 @@
   const DUST = ['#ffffff', '#ffe3c8'];
 
   const input = { left: false, right: false, jump: false };
+  // Um toque no pulo fica guardado por alguns quadros: um toque bem rápido, ou um pouco antes
+  // de encostar no chão, ainda conta.
+  const JUMP_BUFFER = 8;
+  let jumpQueued = 0;
+  function pressJump() { jumpQueued = JUMP_BUFFER; }
+  function releaseAll() {
+    Object.keys(input).forEach((k) => { input[k] = false; });
+    jumpQueued = 0;
+    document.querySelectorAll('.pad-btn.on').forEach((b) => b.classList.remove('on'));
+  }
   let state = null;
   let raf = 0;
   let built = false;
@@ -21,12 +31,13 @@
       const sharing = document.getElementById('share') && !document.getElementById('share').hidden;
       if (sharing || app().tab !== 'jogar' || !keys[e.key]) return;
       e.preventDefault();
+      if (keys[e.key] === 'jump' && !e.repeat) pressJump();
       input[keys[e.key]] = true;
     });
     document.addEventListener('keyup', (e) => { if (keys[e.key]) input[keys[e.key]] = false; });
     document.querySelectorAll('.pad-btn').forEach((b) => {
       const k = b.dataset.key;
-      const on = (e) => { e.preventDefault(); input[k] = true; b.classList.add('on'); };
+      const on = (e) => { e.preventDefault(); if (k === 'jump') pressJump(); input[k] = true; b.classList.add('on'); };
       const off = (e) => { e.preventDefault(); input[k] = false; b.classList.remove('on'); };
       b.addEventListener('pointerdown', on);
       b.addEventListener('pointerup', off);
@@ -72,7 +83,7 @@
   }
 
   function newHero(spawn) {
-    return { x: spawn.x, y: spawn.y, w: 12, h: 15, vx: 0, vy: 0, onGround: false, face: 1, jumpHeld: false, sx: 1, sy: 1 };
+    return { x: spawn.x, y: spawn.y, w: 12, h: 15, vx: 0, vy: 0, onGround: false, face: 1, sx: 1, sy: 1 };
   }
 
   // ---------- Efeitos ----------
@@ -175,15 +186,15 @@
     h.vx = (input.right ? SPEED : 0) - (input.left ? SPEED : 0);
     if (h.vx) h.face = h.vx > 0 ? 1 : -1;
     const wasGround = h.onGround, fallSpeed = h.vy;
-    if (input.jump && !h.jumpHeld && h.onGround) {
+    // O pulo tem sempre a mesma altura, por mais curto que seja o toque
+    if (jumpQueued > 0) jumpQueued--;
+    if (jumpQueued > 0 && h.onGround) {
+      jumpQueued = 0;
       h.vy = JUMP;
       h.sx = 0.7; h.sy = 1.3; // estica ao pular
       burst(w, h.x + h.w / 2, h.y + h.h, 6, DUST, 0.9, { up: true, grav: 0.02, life: 18 });
       GSK.sound.jump();
     }
-    if (h.vy >= 0) h.boost = false;
-    if (!input.jump && !h.boost && h.vy < -2) h.vy = -2; // soltar o botão = pulo mais baixo
-    h.jumpHeld = input.jump;
     moveX(w, h);
     moveY(w, h);
     if (!wasGround && h.onGround && fallSpeed > 2) {
@@ -201,7 +212,6 @@
       if (hit(h, s) && h.vy > 0 && h.y + h.h - s.y < 10) {
         h.y = s.y - h.h;
         h.vy = JUMP * 1.35; // pulo bem alto
-        h.boost = true;
         h.sx = 0.65; h.sy = 1.4;
         s.squash = 12;
         burst(w, s.x + s.w / 2, s.y, 10, [GSK.mainColor(s.sp), '#ffffff'], 1.6, { up: true, grav: 0.08 });
@@ -444,7 +454,7 @@
     stop();
     build();
     message(null);
-    Object.keys(input).forEach((k) => { input[k] = false; });
+    releaseAll();
     const w = makeWorld(app().project);
     state = w;
     updateHud(w);
@@ -473,5 +483,16 @@
     GSK.music.stop();
   }
 
-  GSK.Play = { show: start, stop, state: () => state, input };
+  // Fora da tela (outro app, aba escondida): para a música e solta os botões.
+  // A volta liga a música de novo se o jogo ainda estiver rodando.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      GSK.music.stop();
+      releaseAll();
+    } else if (state && state.hero && !state.done && app().tab === 'jogar') {
+      GSK.music.start();
+    }
+  });
+
+  GSK.Play = { show: start, stop, state: () => state, input, release: releaseAll };
 })();

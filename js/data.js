@@ -1133,11 +1133,26 @@
   };
 
   // Confere se um arquivo importado tem o formato de um projeto
+  // Cada pixel é -1 (transparente) ou uma das 16 cores
+  const okPixels = (px) => Array.isArray(px) && px.length === 256 && px.every((v) => Number.isInteger(v) && v >= -1 && v <= 15);
+  const okSize = (n) => Number.isInteger(n) && n > 0 && n <= 200;
   GSK.validProject = function (p) {
-    return p && typeof p === 'object' && Array.isArray(p.sprites) && p.level &&
+    return !!p && typeof p === 'object' && Array.isArray(p.sprites) && p.sprites.length > 0 &&
+      !!p.level && typeof p.level === 'object' && okSize(p.level.w) && okSize(p.level.h) &&
       Array.isArray(p.level.cells) && p.level.cells.length === p.level.w * p.level.h &&
-      p.sprites.every((s) => GSK.KINDS[s.kind] && Array.isArray(s.pixels) && s.pixels.length === 256 &&
-        (!s.pixels2 || (Array.isArray(s.pixels2) && s.pixels2.length === 256)));
+      p.level.cells.every((c) => c === null || typeof c === 'string') &&
+      p.sprites.every((s) => s && GSK.KINDS[s.kind] && typeof s.id === 'string' && s.id !== '' &&
+        okPixels(s.pixels) && (!s.pixels2 || okPixels(s.pixels2)));
+  };
+  // Arruma o que pode faltar num arquivo importado: id, nome e datas
+  GSK.cleanImported = function (p) {
+    if (typeof p.id !== 'string' || !p.id) p.id = GSK.uid();
+    const name = typeof p.name === 'string' ? p.name.trim() : '';
+    p.name = (name || 'Jogo importado').slice(0, 40);
+    const now = Date.now();
+    if (!Number.isFinite(p.createdAt)) p.createdAt = now;
+    p.updatedAt = p.exportedAt = now;
+    return p;
   };
 
   // ---------- Eventos ----------
@@ -1260,6 +1275,8 @@
       nextAt = actx.currentTime + 0.1;
       stepN = 0;
       musicTimer = setInterval(() => {
+        // se o temporizador atrasou (aba em segundo plano), pula as notas perdidas em vez de tocar todas juntas
+        if (nextAt < actx.currentTime) nextAt = actx.currentTime + 0.05;
         while (nextAt < actx.currentTime + 0.25) {
           const m = MELODY[stepN % MELODY.length];
           if (m) tone(hz(m), nextAt, STEP * 0.9, 'square', 0.025);
