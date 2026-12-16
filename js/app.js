@@ -183,11 +183,7 @@
       if (!localOnly) $('share-text').textContent = 'Este endereço é longo demais para o desenho.';
     } else canvas.hidden = false;
     $('share-send').hidden = localOnly || typeof navigator.share !== 'function';
-    if (GSK.Play && GSK.Play.input) {
-      GSK.Play.input.left = false;
-      GSK.Play.input.right = false;
-      GSK.Play.input.jump = false;
-    }
+    if (GSK.Play && GSK.Play.release) GSK.Play.release();
     $('share').hidden = false;
     $('share-close').focus();
   }
@@ -220,7 +216,8 @@
   }
   function exportProject(p) {
     const { exportedAt, ...data } = p;
-    download(data, p.name.replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_') + '.gsk');
+    const base = String(p.name || '').replace(/[^\p{L}\p{N} _-]/gu, '').trim().replace(/\s+/g, '_');
+    download(data, (base || 'jogo') + '.gsk');
     markExported([p]);
     renderHome();
   }
@@ -242,9 +239,12 @@
         const data = JSON.parse(reader.result);
         const list = data && data.format === 'gsk-pack' && Array.isArray(data.projects) ? data.projects : [data];
         if (!list.length || !list.every(GSK.validProject)) throw new Error('formato');
+        const taken = new Set();
         list.forEach((p) => {
-          if (Storage.get(p.id)) p.id = GSK.uid(); // não sobrescreve um jogo que já existe
-          p.updatedAt = p.exportedAt = Date.now();
+          GSK.cleanImported(p);
+          // não sobrescreve um jogo que já existe, nem outro do mesmo pacote
+          if (Storage.get(p.id) || taken.has(p.id)) p.id = GSK.uid();
+          taken.add(p.id);
           Storage.save(p);
         });
         renderHome();
