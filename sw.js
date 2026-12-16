@@ -1,7 +1,7 @@
 // Service worker: guarda o app no aparelho para ele abrir e funcionar sem internet.
 // Com internet, busca sempre a versão nova primeiro; sem internet, usa a cópia guardada.
 // Fonts are same-origin files in this cache. Nothing is fetched from another site.
-const VERSION = 'gsk-v8';
+const VERSION = 'gsk-v9';
 const FILES = [
   './',
   'index.html',
